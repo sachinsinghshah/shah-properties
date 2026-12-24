@@ -11,7 +11,6 @@ export const post: BlogPost = {
   date: "2026-11-12",
   updated: "2026-12-20",
   readTime: "9 min read",
-  image: "/images/blog/residential-areas.jpg",
   keyTakeaway:
     "There is no single best locality in Dehradun, only the right trade-off for your budget and timeline. Pondha and the Gurkul Road societies suit buyers who want approved, serviced land to build on soon. Kalyanpur and Dholas offer more land per rupee in developing areas and suit longer horizons. Shimla Bypass Road and the Saharanpur Road side sit closest to the Delhi-Dehradun Expressway approach, which is the main connectivity story in this market.",
   keywords: [

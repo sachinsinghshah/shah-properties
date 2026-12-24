@@ -11,7 +11,6 @@ export const post: BlogPost = {
   date: "2026-11-22",
   updated: "2026-12-20",
   readTime: "7 min read",
-  image: "/images/blog/location-comparison.jpg",
   keyTakeaway:
     "Kalyanpur and Pondha serve different buyers. Kalyanpur plots in the Van Vihar area trade from around ₹10,500 per square yard and suit a buyer who wants land near the Chandigarh highway at an accessible entry price. Pondha plots on Gurkul Road sit in MDDA and RERA approved gated societies from around ₹33,000 per square yard, with cemented roads, water, electricity and sewage already in place. You are paying roughly three times as much per yard in Pondha for approvals and finished infrastructure, not for a better view.",
   keywords: [

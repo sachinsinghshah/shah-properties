@@ -11,7 +11,6 @@ export const post: BlogPost = {
   date: "2026-12-05",
   updated: "2026-12-20",
   readTime: "8 min read",
-  image: "/images/blog/market-trends.jpg",
   keyTakeaway:
     "Two structural changes define the Dehradun land market in 2026. The Delhi-Dehradun Expressway, inaugurated in April 2026, cut the drive from Delhi from roughly six hours to about two and a half, which brought Dehradun within weekend reach of NCR. At the same time, the February 2025 land law narrowed what buyers from outside Uttarakhand can purchase, concentrating that demand onto approved residential land. More demand chasing a smaller pool of legally purchasable land is the main reason approved plots command a widening premium.",
   keywords: [

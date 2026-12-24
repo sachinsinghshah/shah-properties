@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.date,
       modifiedTime: post.updated ?? post.date,
       authors: [post.author],
-      images: [{ url: post.image, width: 1200, height: 630, alt: post.title }],
+      // Preview image comes from opengraph-image.tsx in this folder.
     },
     twitter: {
       card: "summary_large_image",
@@ -131,7 +131,7 @@ export default async function BlogArticlePage({ params }: Props) {
     "@type": "Article",
     headline: post.title,
     description: post.excerpt,
-    image: `${siteUrl}${post.image}`,
+    image: `${url}/opengraph-image`,
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
     author: {

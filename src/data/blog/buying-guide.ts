@@ -11,7 +11,6 @@ export const post: BlogPost = {
   date: "2026-10-18",
   updated: "2026-12-20",
   readTime: "12 min read",
-  image: "/images/blog/buying-guide.jpg",
   keyTakeaway:
     "Buying a plot in Dehradun takes roughly four to eight weeks and costs about 7 percent of the property value in government charges on top of the price, made up of 5 percent stamp duty for a male buyer, 3.75 percent for a female buyer, and a 2 percent registration fee. The paperwork that decides whether a plot is safe is the khasra and khatauni record, the mutation entry, the approval status of the layout, and an independent thirty-year title search.",
   keywords: [

@@ -11,7 +11,6 @@ export const post: BlogPost = {
   date: "2026-11-02",
   updated: "2026-12-20",
   readTime: "9 min read",
-  image: "/images/blog/buying-guide.jpg",
   keyTakeaway:
     "If you do not hold Uttarakhand domicile, you cannot buy agricultural or horticultural land in Dehradun district, and outside municipal limits you are generally limited to one residential purchase of about 250 square metres in your lifetime. Plots that are already approved for residential use inside a development authority area, such as MDDA-approved layouts in Dehradun, remain the practical route for buyers from Delhi and NCR.",
   keywords: [
