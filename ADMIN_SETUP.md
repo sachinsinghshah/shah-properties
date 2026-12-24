@@ -59,6 +59,36 @@ create here by hand.
 Redeploy on Vercel so the new variables take effect, then open `/admin`
 and sign in. The six properties should already be listed.
 
+## Step 4 — Three minutes of checking
+
+I built the admin panel but could not run it against the live database,
+because the environment I work in cannot reach Supabase. The code is
+type-checked, the security rules were tested directly against the
+database, and the public pages were rendered and inspected — but the
+admin round-trip itself is unproven until someone clicks it.
+
+So please do this once, in order. It takes about three minutes and
+catches anything I could not.
+
+1. **Sign in at `/admin`.** You should land on a list of six properties
+   with photos. *If the list is empty but the page loads,* the env vars
+   point at the wrong project.
+2. **Open any property, change nothing, press Save.** You should return
+   to the list with a green "Saved" message. *This is the single most
+   important check* — it proves the write path and the security rules
+   work together.
+3. **Add a property** with a title, location, size and price. Check the
+   price preview reads back correctly before you save.
+4. **Upload a photo to it.** Then open that property on the public site
+   and confirm the photo actually appears. *If the photo shows in the
+   admin but not on the public page,* `NEXT_PUBLIC_SUPABASE_URL` was not
+   set when the site was built — redeploy.
+5. **Delete that test property.**
+6. **Send a message through the public contact form,** then check it
+   appears under `/admin/leads`.
+
+If any step misbehaves, tell me exactly what you saw and I will fix it.
+
 ---
 
 ## What is already set up
