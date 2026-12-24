@@ -6,6 +6,7 @@ import {
   createAutoReplyEmailHTML,
   createAutoReplyText,
 } from "@/lib/email";
+import { recordLead } from "@/lib/leads";
 
 export async function POST(request: NextRequest) {
   try {
@@ -47,6 +48,16 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // Record the enquiry first, so it is never lost to an email failure.
+    // This is best-effort and must not block the response.
+    const recorded = await recordLead({
+      name,
+      phone,
+      email,
+      message: subject ? `${subject}\n\n${message}` : message,
+      source: "website-contact-form",
+    });
 
     // Send email to business
     const businessEmailHTML = createContactFormEmailHTML({
@@ -102,8 +113,13 @@ export async function POST(request: NextRequest) {
         console.error("Business email failed:", emailError);
       }
 
-      // In production, you might want to save to a queue for retry
-      // or store in database for manual follow-up
+      // The enquiry is already in the database above, so a mail outage
+      // no longer loses the lead — it shows up in /admin/leads either way.
+      if (!recorded && process.env.NODE_ENV === "development") {
+        console.error(
+          "Enquiry was neither emailed nor recorded in the database."
+        );
+      }
     }
 
     // Return success response

@@ -8,7 +8,8 @@ import {
   FaArrowRight,
   FaPhone,
 } from "react-icons/fa";
-import { properties } from "@/data/properties";
+import { getAvailableProperties } from "@/lib/propertyStore";
+import { siteUrl } from "@/lib/site";
 import PropertyCard from "@/components/PropertyCard";
 import VideoShowcaseClient from "@/components/VideoShowcaseClient";
 import HeroCarouselClient from "@/components/HeroCarouselClient";
@@ -41,29 +42,27 @@ export const metadata: Metadata = {
     ],
   },
   alternates: {
-    canonical: "https://shahproperties.8bitcode.in",
+    canonical: siteUrl,
   },
 };
 
-export default function Home() {
-  // Select one property from each location for featured properties
-  const getFeaturedProperties = () => {
-    const locations = ["Kalyanpur", "Pondha", "Dholas"];
-    const featured: typeof properties = [];
+// Rebuilt on demand when a property changes, otherwise served from cache.
+export const revalidate = 60;
 
-    locations.forEach((location) => {
-      const propertyFromLocation = properties.find((property) =>
-        property.location.toLowerCase().includes(location.toLowerCase())
-      );
-      if (propertyFromLocation) {
-        featured.push(propertyFromLocation);
-      }
-    });
+export default async function Home() {
+  const properties = await getAvailableProperties();
 
-    return featured;
-  };
-
-  const featuredProperties = getFeaturedProperties();
+  // One property from each headline locality, so the featured row always
+  // shows a spread rather than three plots in the same street.
+  const featuredProperties = ["Kalyanpur", "Pondha", "Dholas"]
+    .map((locality) =>
+      properties.find((property) =>
+        property.location.toLowerCase().includes(locality.toLowerCase())
+      )
+    )
+    .filter((property): property is NonNullable<typeof property> =>
+      Boolean(property)
+    );
 
   return (
     <main className="min-h-screen">

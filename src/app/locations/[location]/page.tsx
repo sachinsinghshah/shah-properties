@@ -11,8 +11,9 @@ import {
   FaCheckCircle,
   FaHome,
 } from "react-icons/fa";
-import { properties } from "@/data/properties";
+import { getAvailableProperties } from "@/lib/propertyStore";
 import PropertyCard from "@/components/PropertyCard";
+import { siteUrl } from "@/lib/site";
 
 // Location data
 const locationData: Record<
@@ -260,7 +261,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ],
     },
     alternates: {
-      canonical: `https://shahproperties.8bitcode.in/locations/${location}`,
+      canonical: `${siteUrl}/locations/${location}`,
     },
   };
 }
@@ -280,6 +281,7 @@ export default async function LocationPage({ params }: Props) {
   }
 
   // Filter properties for this location
+  const properties = await getAvailableProperties();
   const locationProperties = properties.filter((property) =>
     property.location.toLowerCase().includes(location.toLowerCase())
   );

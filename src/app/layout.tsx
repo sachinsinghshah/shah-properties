@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { siteUrl } from "@/lib/site";
+
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import BackToTop from "@/components/BackToTop";
+import SiteChrome from "@/components/SiteChrome";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
-import WhatsAppButton from "@/components/WhatsAppButton";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -16,7 +15,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL || "https://shahproperties.8bitcode.in"
+    siteUrl
   ),
   title: {
     default:
@@ -44,7 +43,7 @@ export const metadata: Metadata = {
     "bank loan property Dehradun",
   ],
   authors: [
-    { name: "Roshan Singh Shah", url: "https://shahproperties.8bitcode.in" },
+    { name: "Roshan Singh Shah", url: siteUrl },
   ],
   creator: "Shah Properties",
   publisher: "Shah Properties",
@@ -57,7 +56,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url:
-      process.env.NEXT_PUBLIC_BASE_URL || "https://shahproperties.8bitcode.in",
+      siteUrl,
     siteName: "Shah Properties",
     title:
       "Shah Properties - Premium Real Estate in Dehradun | Residential Plots & Properties",
@@ -98,7 +97,7 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical:
-      process.env.NEXT_PUBLIC_BASE_URL || "https://shahproperties.8bitcode.in",
+      siteUrl,
   },
   category: "Real Estate",
   classification: "Business",
@@ -129,7 +128,7 @@ export default function RootLayout({
               alternateName: "Shah Properties Dehradun",
               description:
                 "Premium real estate services in Dehradun, Uttarakhand. Specializing in residential plots, commercial properties, and agricultural land.",
-              url: "https://shahproperties.8bitcode.in",
+              url: siteUrl,
               telephone: "+91-8383815279",
               email: "shahproperties03@gmail.com",
               address: {
@@ -198,9 +197,9 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
               name: "Shah Properties",
-              image: "https://shahproperties.8bitcode.in/images/logo.png",
+              image: `${siteUrl}/images/logo.png`,
               description: "Premium real estate services in Dehradun",
-              url: "https://shahproperties.8bitcode.in",
+              url: siteUrl,
               telephone: "+91-8383815279",
               address: {
                 "@type": "PostalAddress",
@@ -258,13 +257,7 @@ export default function RootLayout({
         )}
 
         <ErrorBoundary>
-          <div className="flex flex-col min-h-screen">
-            <Navbar />
-            <div className="flex-grow pt-16">{children}</div>
-            <Footer />
-          </div>
-          <BackToTop />
-          <WhatsAppButton floating={true} />
+          <SiteChrome>{children}</SiteChrome>
         </ErrorBoundary>
       </body>
     </html>

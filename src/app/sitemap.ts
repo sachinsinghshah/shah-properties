@@ -1,165 +1,67 @@
 import { MetadataRoute } from "next";
-import { properties } from "@/data/properties";
+import { getAvailableProperties } from "@/lib/propertyStore";
+import { blogPosts } from "@/data/blog";
+import { siteUrl } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL || "https://shahproperties.8bitcode.in";
+/**
+ * Only real, indexable pages belong here.
+ *
+ * Filtered listing URLs such as /properties?location=kalyanpur were
+ * removed: Google treats them as duplicates of /properties, so listing
+ * them spent crawl budget without ever adding an indexed page. The
+ * /locations/* landing pages do that job properly.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const properties = await getAvailableProperties();
 
-  // Static pages with enhanced metadata
-  const staticPages = [
+  const staticPages: MetadataRoute.Sitemap = (
+    [
+    { url: siteUrl, changeFrequency: "daily", priority: 1 },
+    { url: `${siteUrl}/properties`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${siteUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/contact`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${siteUrl}/tools`, changeFrequency: "monthly", priority: 0.5 },
     {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 1,
+      url: `${siteUrl}/tools/mortgage-calculator`,
+      changeFrequency: "monthly",
+      priority: 0.5,
     },
     {
-      url: `${baseUrl}/properties`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.9,
+      url: `${siteUrl}/tools/property-valuation`,
+      changeFrequency: "monthly",
+      priority: 0.5,
     },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/tools`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/tools/mortgage-calculator`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/tools/property-valuation`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-  ];
+    ] as const
+  ).map((page) => ({ ...page, lastModified: new Date() }));
 
-  // Property pages with enhanced metadata
-  const propertyPages = properties.map((property) => ({
-    url: `${baseUrl}/properties/${property.id}`,
+  const propertyPages: MetadataRoute.Sitemap = properties.map((property) => ({
+    url: `${siteUrl}/properties/${property.id}`,
     lastModified: new Date(property.postedDate),
-    changeFrequency: "weekly" as const,
+    changeFrequency: "weekly",
     priority: 0.9,
   }));
 
-  // Location-based property pages for better SEO
-  const locationPages = [
-    {
-      url: `${baseUrl}/properties?location=kalyanpur`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/properties?location=pondha`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/properties?location=dholas`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/properties?location=dehradun`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-  ];
+  const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
+    url: `${siteUrl}/blog/${post.slug}`,
+    lastModified: new Date(post.updated ?? post.date),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
 
-  // Category-based property pages
-  const categoryPages = [
-    {
-      url: `${baseUrl}/properties?category=plot`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/properties?category=residential`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/properties?category=commercial`,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    },
-  ];
+  const locationPages: MetadataRoute.Sitemap = [
+    "kalyanpur",
+    "pondha",
+    "dholas",
+    "vikas-nagar",
+    "dehradun",
+    "saharanpur",
+  ].map((location) => ({
+    url: `${siteUrl}/locations/${location}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.8,
+  }));
 
-  // Location landing pages
-  const locationLandingPages = [
-    {
-      url: `${baseUrl}/locations/kalyanpur`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/locations/pondha`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/locations/dholas`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/locations/vikas-nagar`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/locations/dehradun`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/locations/saharanpur`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-  ];
-
-  return [
-    ...staticPages,
-    ...propertyPages,
-    ...locationPages,
-    ...categoryPages,
-    ...locationLandingPages,
-  ];
+  return [...staticPages, ...propertyPages, ...blogPages, ...locationPages];
 }

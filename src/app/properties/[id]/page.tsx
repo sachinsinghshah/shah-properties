@@ -8,26 +8,37 @@ import {
   FaArrowLeft,
   FaCheckCircle,
 } from "react-icons/fa";
-import { properties, getSimilarProperties } from "@/data/properties";
+import {
+  getAllProperties,
+  getPropertyById,
+  getSimilarProperties,
+} from "@/lib/propertyStore";
 import PropertyCard from "@/components/PropertyCard";
 import ImageGallery from "@/components/ImageGallery";
 import YouTubeVideo from "@/components/YouTubeVideo";
 import PropertyViewTracker from "@/components/PropertyViewTracker";
 import PropertyContactButtons from "@/components/PropertyContactButtons";
+import { siteUrl, business } from "@/lib/site";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
 // Pre-generate static params for ISR/SSG
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const properties = await getAllProperties();
   return properties.map((p) => ({ id: p.id }));
 }
+
+// A new property added in the admin panel is served immediately, then
+// cached, rather than returning a 404 until the next deploy.
+export const dynamicParams = true;
+export const revalidate = 60;
 
 // Generate metadata for SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const property = properties.find((p) => p.id === id);
+  const property = await getPropertyById(id);
 
   if (!property) {
     return {
@@ -39,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${property.title} | Shah Properties`,
     description: property.description.substring(0, 160),
     alternates: {
-      canonical: `https://shahproperties.8bitcode.in/properties/${id}`,
+      canonical: `${siteUrl}/properties/${id}`,
     },
     openGraph: {
       title: property.title,
@@ -58,13 +69,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PropertyDetailPage({ params }: Props) {
   const { id } = await params;
-  const property = properties.find((p) => p.id === id);
+  const property = await getPropertyById(id);
 
   if (!property) {
     notFound();
   }
 
-  const similarProperties = getSimilarProperties(id, 3);
+  const similarProperties = await getSimilarProperties(id, 3);
 
   // Format price in Indian currency
   const formatPrice = (price: number): string => {
@@ -75,33 +86,98 @@ export default async function PropertyDetailPage({ params }: Props) {
     }).format(price);
   };
 
-  // Structured data for property
+  // Structured data for property.
+  //
+  // Fixed from the previous version: numberOfRooms carried "Multiple"/"N/A",
+  // which is not a valid value and is meaningless for a plot; availability
+  // needs a full schema.org URL; and area unit codes must be UN/CEFACT
+  // (YDK square yard, MTK square metre, FTK square foot).
+  const AREA_UNIT_CODES: Record<string, string> = {
+    "sq. yards": "YDK",
+    "sq. metres": "MTK",
+    "sq. meters": "MTK",
+    "sq. feet": "FTK",
+  };
+
+  const listingUrl = `${siteUrl}/properties/${id}`;
+  const isAvailable = property.status === "available";
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "RealEstateListing",
     name: property.title,
     description: property.description,
-    url: `https://shahproperties.8bitcode.in/properties/${id}`,
-    image: property.images,
-    price: {
-      "@type": "PriceSpecification",
+    url: listingUrl,
+    image: property.images.map((image) =>
+      image.startsWith("http") ? image : `${siteUrl}${image}`
+    ),
+    datePosted: property.postedDate,
+    offers: {
+      "@type": "Offer",
       price: property.price,
       priceCurrency: "INR",
+      availability: isAvailable
+        ? "https://schema.org/InStock"
+        : "https://schema.org/SoldOut",
+      url: listingUrl,
+      seller: {
+        "@type": "RealEstateAgent",
+        name: business.name,
+        telephone: business.phone,
+        email: business.email,
+      },
     },
     address: {
       "@type": "PostalAddress",
-      addressLocality: property.location,
-      addressRegion: "Uttarakhand",
-      addressCountry: "IN",
+      streetAddress: property.location,
+      addressLocality: business.city,
+      addressRegion: business.state,
+      addressCountry: business.country,
     },
     floorSize: {
       "@type": "QuantitativeValue",
       value: property.area.value,
-      unitCode: property.area.unit,
+      unitCode: AREA_UNIT_CODES[property.area.unit.toLowerCase()] ?? "YDK",
+      unitText: property.area.unit,
     },
-    numberOfRooms: property.type === "residential" ? "Multiple" : "N/A",
-    datePosted: property.postedDate,
-    availability: property.status === "available" ? "InStock" : "OutOfStock",
+    additionalProperty: [
+      {
+        "@type": "PropertyValue",
+        name: "Rate per " + property.area.unit,
+        value: property.pricePerSqYard,
+        unitText: "INR",
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Property type",
+        value: property.type,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Category",
+        value: property.category,
+      },
+    ],
+  };
+
+  const breadcrumbData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Properties",
+        item: `${siteUrl}/properties`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: property.title,
+        item: listingUrl,
+      },
+    ],
   };
 
   return (
@@ -117,6 +193,12 @@ export default async function PropertyDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbData),
         }}
       />
 

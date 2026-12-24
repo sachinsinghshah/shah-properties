@@ -11,6 +11,8 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@next/env": "^15.0.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@types/nodemailer": "^6.4.17",
     "@types/youtube": "^0.1.2",
     "leaflet": "^1.9.4",
