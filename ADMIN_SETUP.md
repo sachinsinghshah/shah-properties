@@ -1,58 +1,26 @@
 # Admin panel setup
 
-This connects the website to a database so properties can be added and
-edited from a browser, with no code changes and no redeploy.
+**Most of this is already done.** The Supabase project exists, the tables
+are created, the security rules are in place and the six current
+properties are loaded.
 
-Everything below is a one-time job. Budget about 30 minutes.
-
-Until it is done the website keeps working exactly as before, serving the
-property list built into `src/data/properties.ts`. Nothing breaks while
-this is half-finished.
+Two short steps are left, and they both have to be done by you because
+they need dashboard access.
 
 ---
 
-## 1. Create the Supabase project
+## Step 1 — Add two environment variables in Vercel
 
-1. Go to [supabase.com](https://supabase.com) and sign in with GitHub.
-2. **New project**. Name it `shah-properties`.
-3. Choose region **Mumbai (ap-south-1)** — closest to Dehradun, so pages load faster.
-4. Set a database password and save it somewhere safe.
-5. Wait about two minutes for it to provision.
+Vercel → **shah-properties** → **Settings** → **Environment Variables**.
 
-The free tier is comfortably enough for this site.
-
-## 2. Create the tables
-
-1. In the Supabase dashboard open **SQL Editor** → **New query**.
-2. Open `supabase/migrations/0001_init.sql` from this project.
-3. Copy the whole file, paste it into the editor, and press **Run**.
-
-That creates the `properties` and `leads` tables, the security rules, and
-the storage bucket for photos.
-
-## 3. Create the login for your father
-
-1. Dashboard → **Authentication** → **Users** → **Add user** → **Create new user**.
-2. Enter his email and a password. Tick **Auto Confirm User**.
-3. Give him those details. This is what he signs in with.
-
-Do not enable public sign-ups. There should only ever be the accounts you
-create here by hand.
-
-## 4. Add the keys to the website
-
-1. Dashboard → **Project Settings** → **API**.
-2. Copy the **Project URL** and the **anon public** key.
-
-Then in Vercel → your project → **Settings** → **Environment Variables**,
-add both for Production, Preview and Development:
+Add both, ticked for **Production**, **Preview** and **Development**:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+NEXT_PUBLIC_SUPABASE_URL=https://btdojqeaqdtnuljkkltm.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_rkH_GeUYIC1vynpr6epAnw_MbctUg1U
 ```
 
-While you are there, confirm this one is correct, because a mismatch
+While you are there, confirm this one is right, because a mismatch
 between it and the canonical tags is what confused Google before:
 
 ```
@@ -61,23 +29,63 @@ NEXT_PUBLIC_BASE_URL=https://shahproperties.8bitcode.in
 
 When the custom domain is ready, change `NEXT_PUBLIC_BASE_URL` here and
 nowhere else. Every canonical tag, the sitemap, the structured data and
-`llms.txt` all read from it.
+`llms.txt` read from it.
 
-The anon key is designed to be public and is safe in the browser. The
-database security rules allow anyone to read properties and submit an
-enquiry, but only a signed-in user can change anything.
+The publishable key above is public by design — it ships inside the
+browser bundle of every Supabase site. It is safe in Vercel and safe in
+this file. Security comes from the database rules, not from hiding it.
 
-**Do not** put the `service_role` key anywhere. The site does not need it.
+**Do not** add the `service_role` key anywhere. The site does not use it,
+and it would bypass every security rule.
 
-## 5. Redeploy and import
+## Step 2 — Create your father's login
 
-1. Redeploy on Vercel so the new environment variables take effect.
-2. Go to `/admin` and sign in.
-3. Press **Import existing properties** once. The six properties currently
-   on the site are copied into the database.
+Supabase dashboard → **shah-properties** → **Authentication** → **Users**
+→ **Add user** → **Create new user**.
 
-From here on, the website reads from the database. Adding a property in
-`/admin` puts it live within about a minute.
+- Enter his email and a password
+- Tick **Auto Confirm User** (without this, sign-in fails with "invalid
+  credentials", which is confusing)
+- Give him the details
+
+Set the password here rather than anywhere else, so it never travels
+through chat or email.
+
+Do not turn on public sign-ups. The only accounts should be ones you
+create here by hand.
+
+## Step 3 — Redeploy
+
+Redeploy on Vercel so the new variables take effect, then open `/admin`
+and sign in. The six properties should already be listed.
+
+---
+
+## What is already set up
+
+| Thing | Status |
+|---|---|
+| Supabase project (`shah-properties`, Mumbai region) | Created |
+| `properties` and `leads` tables | Created |
+| Row-level security rules | Created and tested |
+| `property-images` storage bucket | Created |
+| The six current properties | Loaded |
+
+Because the properties are already loaded, the **Import existing
+properties** button on the admin dashboard will simply say everything is
+already imported. It stays there in case you ever need to restore from
+the file.
+
+## How the security works
+
+- Anyone can **read** properties. That is the public website.
+- Anyone can **submit** an enquiry, but nobody can read enquiries back
+  without signing in.
+- Only a signed-in user can add, edit or delete a property.
+- Anyone can view property photos; only a signed-in user can upload or
+  delete them.
+
+All five of those were tested against the live database, not assumed.
 
 ---
 
@@ -93,16 +101,16 @@ From here on, the website reads from the database. Adding a property in
 Marking a property **sold** removes it from the public listings and the
 sitemap, but keeps its page so old links do not break.
 
-Every enquiry from the contact form is saved to `/admin/leads` even if the
-email fails to send, which it previously did silently.
+Every contact-form enquiry is saved to `/admin/leads` even if the email
+fails to send, which it previously did silently.
 
 ## Running it locally
 
 Create `.env.local` in the project root:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://xxxxxxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+NEXT_PUBLIC_SUPABASE_URL=https://btdojqeaqdtnuljkkltm.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_rkH_GeUYIC1vynpr6epAnw_MbctUg1U
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
@@ -110,15 +118,25 @@ Then `npm run dev`.
 
 ## If something goes wrong
 
-**"Could not read the database" on /admin** — the SQL from step 2 has not
-been run, or was only partly run. Run the whole file again; it is safe to
-re-run.
-
 **Sign-in says invalid credentials** — the user was created without
 **Auto Confirm User** ticked. Delete the user and create it again.
 
-**Photos will not upload** — check that the `property-images` bucket
-exists under Storage and is marked public. The SQL in step 2 creates it.
+**`/admin` still shows the setup screen** — the environment variables
+have not taken effect. Redeploy.
 
-**The site still shows the old properties after importing** — pages cache
-for about a minute. Wait, then refresh.
+**Photos upload but do not appear on the public site** — check that
+`NEXT_PUBLIC_SUPABASE_URL` is set at build time, since `next.config.ts`
+reads it to allow the image host. A redeploy fixes it.
+
+**The site shows no properties at all** — check `/admin`. Unlike before,
+an empty database now genuinely means an empty site; the old hard-coded
+list is only used if Supabase is unreachable.
+
+**Changes do not show immediately** — public pages cache for about a
+minute.
+
+## Re-creating the database from scratch
+
+If you ever need a fresh project, the full schema is in
+`supabase/migrations/0001_init.sql`. Run it in the SQL editor, then press
+**Import existing properties** in `/admin` to reload the six listings.

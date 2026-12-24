@@ -12,6 +12,11 @@ export interface ActionResult {
   error?: string;
 }
 
+/** What the property form receives back when a save fails. */
+export interface FormState {
+  error?: string;
+}
+
 /** Refresh every public page that renders property data. */
 function revalidatePublicPages(propertyId?: string) {
   revalidatePath("/");
@@ -91,9 +96,12 @@ function buildRowFromForm(formData: FormData, id: string) {
   };
 }
 
-export async function createProperty(formData: FormData): Promise<void> {
+export async function createProperty(
+  _prevState: FormState,
+  formData: FormData
+): Promise<FormState> {
   const supabase = await createServerSupabase();
-  if (!supabase) throw new Error("Database is not connected.");
+  if (!supabase) return { error: "The database is not connected." };
 
   const title = String(formData.get("title") ?? "").trim();
   const requestedId = String(formData.get("id") ?? "").trim();
@@ -113,18 +121,23 @@ export async function createProperty(formData: FormData): Promise<void> {
   const row = buildRowFromForm(formData, id);
 
   const { error } = await supabase.from("properties").insert(row);
-  if (error) throw new Error(error.message);
+  // Returning the message keeps everything the user typed on screen,
+  // instead of throwing them onto an error page with the form lost.
+  if (error) return { error: error.message };
 
   revalidatePublicPages(id);
   redirect("/admin?saved=1");
 }
 
-export async function updateProperty(formData: FormData): Promise<void> {
+export async function updateProperty(
+  _prevState: FormState,
+  formData: FormData
+): Promise<FormState> {
   const supabase = await createServerSupabase();
-  if (!supabase) throw new Error("Database is not connected.");
+  if (!supabase) return { error: "The database is not connected." };
 
   const id = String(formData.get("id") ?? "").trim();
-  if (!id) throw new Error("Missing property id.");
+  if (!id) return { error: "This listing is missing its web address." };
 
   const row = buildRowFromForm(formData, id);
 
@@ -133,7 +146,7 @@ export async function updateProperty(formData: FormData): Promise<void> {
     .update(row)
     .eq("id", id);
 
-  if (error) throw new Error(error.message);
+  if (error) return { error: error.message };
 
   revalidatePublicPages(id);
   redirect("/admin?saved=1");

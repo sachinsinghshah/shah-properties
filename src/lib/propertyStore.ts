@@ -110,13 +110,12 @@ export async function getAllProperties(): Promise<Property[]> {
     .order("posted_date", { ascending: false });
 
   if (error || !data) {
+    // Only an outage or a misconfiguration falls back. An empty table is a
+    // real answer: once the database is the source of truth, deleting every
+    // listing must actually empty the site rather than resurrect this file.
     console.error("[propertyStore] Supabase read failed:", error?.message);
     return staticProperties;
   }
-
-  // An empty table almost always means "migration run, not seeded yet".
-  // Serving the static list is friendlier than serving an empty site.
-  if (data.length === 0) return staticProperties;
 
   return (data as PropertyRow[]).map(rowToProperty);
 }

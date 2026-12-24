@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useActionState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { Property } from "@/types";
@@ -8,7 +8,10 @@ import ImageUploader from "./ImageUploader";
 import { slugify } from "@/lib/slug";
 
 interface Props {
-  action: (formData: FormData) => void | Promise<void>;
+  action: (
+    prevState: { error?: string },
+    formData: FormData
+  ) => Promise<{ error?: string }>;
   property?: Property;
   submitLabel: string;
 }
@@ -77,6 +80,7 @@ export default function PropertyForm({
   submitLabel,
 }: Props) {
   const isEdit = Boolean(property);
+  const [state, formAction] = useActionState(action, {});
 
   const [images, setImages] = useState<string[]>(property?.images ?? []);
   const [title, setTitle] = useState(property?.title ?? "");
@@ -105,8 +109,24 @@ export default function PropertyForm({
   const inLakh = derivedTotal > 0 ? (derivedTotal / 100000).toFixed(2) : "";
 
   return (
-    <form action={action} className="space-y-6 max-w-4xl">
+    <form action={formAction} className="space-y-6 max-w-4xl">
       {isEdit && <input type="hidden" name="id" value={property!.id} />}
+
+      {state.error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-5 py-4"
+        >
+          <p className="font-semibold text-red-900 mb-1">
+            This did not save.
+          </p>
+          <p className="text-red-800 text-sm">{state.error}</p>
+          <p className="text-red-800 text-sm mt-2">
+            Nothing you typed has been lost — fix the problem above and press
+            save again.
+          </p>
+        </div>
+      )}
 
       <Section
         title="The basics"
