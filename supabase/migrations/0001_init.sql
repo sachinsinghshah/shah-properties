@@ -1,5 +1,6 @@
 -- Shah Properties — initial schema
--- Run this once in the Supabase SQL editor (Dashboard → SQL Editor → New query).
+-- Already applied to the live project. Kept so the schema is version
+-- controlled and a fresh project can be rebuilt from it in one paste.
 
 -- ---------------------------------------------------------------
 -- PROPERTIES
@@ -39,6 +40,7 @@ create index if not exists properties_category_idx on public.properties (categor
 create or replace function public.touch_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -67,8 +69,10 @@ create table if not exists public.leads (
   created_at    timestamptz not null default now()
 );
 
-create index if not exists leads_status_idx     on public.leads (status);
-create index if not exists leads_created_at_idx on public.leads (created_at desc);
+create index if not exists leads_status_idx      on public.leads (status);
+create index if not exists leads_created_at_idx  on public.leads (created_at desc);
+-- Covers the foreign key, so deleting a property does not scan every lead.
+create index if not exists leads_property_id_idx on public.leads (property_id);
 
 -- ---------------------------------------------------------------
 -- ROW LEVEL SECURITY
@@ -83,12 +87,28 @@ create policy "properties are publicly readable"
   on public.properties for select
   using (true);
 
+-- Split per action rather than FOR ALL: a FOR ALL policy also covers SELECT,
+-- which would overlap the public read policy and run both on every read.
 drop policy if exists "authenticated users manage properties" on public.properties;
-create policy "authenticated users manage properties"
-  on public.properties for all
+
+drop policy if exists "authenticated users insert properties" on public.properties;
+create policy "authenticated users insert properties"
+  on public.properties for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "authenticated users update properties" on public.properties;
+create policy "authenticated users update properties"
+  on public.properties for update
   to authenticated
   using (true)
   with check (true);
+
+drop policy if exists "authenticated users delete properties" on public.properties;
+create policy "authenticated users delete properties"
+  on public.properties for delete
+  to authenticated
+  using (true);
 
 -- Leads: the website may INSERT an enquiry with the anon key, but cannot
 -- read anything back. Only a signed-in admin can read or change them, so
