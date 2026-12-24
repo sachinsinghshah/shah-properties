@@ -22,11 +22,10 @@ declare global {
 export default function GoogleAnalytics({
   GA_MEASUREMENT_ID,
 }: GoogleAnalyticsProps) {
-  if (!GA_MEASUREMENT_ID) {
-    return null;
-  }
-
   useEffect(() => {
+    // Nothing to load without a measurement id.
+    if (!GA_MEASUREMENT_ID) return;
+
     // Check if gtag is already loaded
     if (typeof window !== "undefined" && (window as any).gtag) {
       return;

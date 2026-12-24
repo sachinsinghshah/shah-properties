@@ -1,5 +1,20 @@
 import type { NextConfig } from "next";
 
+/**
+ * Supabase Storage serves uploaded property photos from the project's own
+ * hostname, so next/image must be told to allow it. Derived from the env
+ * var rather than hard-coded, so it follows the project automatically.
+ */
+const supabaseHostname = (() => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url) return null;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+})();
+
 const nextConfig: NextConfig = {
   /* config options here */
   eslint: {
@@ -17,6 +32,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "maps.googleapis.com",
       },
+      // Property photos uploaded through the admin panel.
+      ...(supabaseHostname
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: supabaseHostname,
+              pathname: "/storage/v1/object/public/**",
+            },
+          ]
+        : []),
     ],
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
